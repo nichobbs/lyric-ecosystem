@@ -51,7 +51,7 @@ That is expected and legitimate. Handle it as follows.
    packages from the `lyric-target-<t>` tags `lyric publish` writes into their nuspec (and the Lyric
    packages that nuspec depends on), git dependencies from their `lyric.toml`; `lyric restore --target
    <t>` applies the same check, reading registry nuspec files before it downloads when nuget.org can
-   answer (D602, D1513). Git dependencies are not linked by `lyric build` yet (lyric-lang#9037). CI
+   answer (D602, D1513; otherwise only the post-download check applies). Git dependencies are not linked by `lyric build` yet (lyric-lang#9037). CI
    must still build every example application on each target it claims; these checks do not
    replace that. Never ship a stub that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552
    removed these from public APIs; do not reintroduce them).
