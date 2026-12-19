@@ -449,6 +449,9 @@ database: every test creates a schema `lyric_it_<uuid>` and leaves it there.
 
 ## Known gaps
 
+- `--target dotnet` does not build with the current compiler: the typed-IR builder has no case for
+  assigning an `InMemoryStorage` to a `JobStorage` binding, nor for two other extern uses in the
+  kernel (nichobbs/lyric-lang#10221). Not worked around here.
 - Storages: in memory and PostgreSQL only. Hangfire's SQL Server and Redis storages are not exposed.
 - SQLite is not offered. `Hangfire.Storage.SQLite` 0.4.3 was tried and removed: its distributed lock
   (`SQLiteDistributedLock.Acquire`) can lose the wake-up of a waiting thread, which holds a job back
