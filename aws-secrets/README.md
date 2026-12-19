@@ -6,7 +6,7 @@ The client is written in Lyric: the AWS JSON 1.1 protocol over `Std.Http`, signe
 
 | | |
 |---|---|
-| Package | `Lyric.AwsSecrets` (Lyric packages `AwsSecrets`, `AwsSecrets.Client`, `AwsSecrets.Fetch`) |
+| Package | `Lyric.AwsSecrets` (Lyric packages `AwsSecrets`, `AwsSecrets.Errors`, `AwsSecrets.Client`, `AwsSecrets.Fetch`) |
 | Targets | `dotnet`, `jvm`, `native` (Linux x86-64; clang and lyric-rt to build, OpenSSL 3 at run time for HTTPS). The annotation path (`init()`) needs annotation metadata, which native does not embed (lyric-lang#8524): see "Targets" |
 | Stability | `experimental` (0.1.0) |
 | Services | Secrets Manager (`GetSecretValue`), Systems Manager Parameter Store (`GetParameter`) |
@@ -284,6 +284,7 @@ The Lambda execution role must have the following permissions:
 ## Migration from the lyric-lang copy
 
 - Same package (`Lyric.AwsSecrets`), imports (`AwsSecrets`) and public API. The `local`, `aws` and `jvm` features are gone: there is one implementation. The default build used to be `local`, where `init()` did nothing and every fetch was `NotFound`; set the `LYRIC_CONFIG_...` variable of a field to skip its fetch.
+- `AwsSecrets.Fetch.initFromAnnotations` (never part of the documented API) is now private to `AwsSecrets`; call `AwsSecrets.init()`. `SecretsError` and `errorMessage` live in `AwsSecrets.Errors` and stay reachable as `AwsSecrets.SecretsError` and `AwsSecrets.errorMessage`.
 - `AwsSecrets.Kernel.Net` is now `AwsSecrets.Fetch` (internal). Its message-substring `classifySecretsError` and `classifyParameterError` are replaced by `classifySecretsFault` and `classifyParameterFault`, which take the service error code.
 - `init()` without credentials is `InvalidConfig` where the SDK versions returned `NetworkError`.
 - `Std.Json` is no longer used (`Std.JsonValue` is), so the explicit API works on native.
@@ -319,7 +320,8 @@ aws-secrets/
   lyric.toml
   README.md
   src/
-    secrets.l   AwsSecrets         annotations, init, explicit fetch API, errors
+    secrets.l   AwsSecrets         annotations, init, explicit fetch API; re-exports AwsSecrets.Errors
+    errors.l    AwsSecrets.Errors  SecretsError and errorMessage (below AwsSecrets and AwsSecrets.Fetch, so they need not import each other)
     client.l    AwsSecrets.Client  signed AWS JSON 1.1 client over Std.Http
     fetch.l     AwsSecrets.Fetch   fetching, classification, TTL cache
   tests/
