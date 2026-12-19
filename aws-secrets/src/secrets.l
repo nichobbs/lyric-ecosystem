@@ -114,6 +114,7 @@ import AwsSecrets.Fetch as Fetch
 // Bootstrap does not support pub annotation declarations; these are documented
 // in the module header and enforced at runtime by registerSecrets, which
 // registerAnnotated (initFromAnnotations) drives.
+
 // ─── Cache config ─────────────────────────────────────────────────────────────
 /// Cache time-to-live for fetched secrets and parameters.
 ///
