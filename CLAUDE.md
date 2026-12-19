@@ -51,9 +51,9 @@ That is expected and legitimate. Handle it as follows.
    packages from the `lyric-target-<t>` tags `lyric publish` writes into their nuspec (and the Lyric
    packages that nuspec depends on), git dependencies from their `lyric.toml`; `lyric restore --target
    <t>` applies the same check, reading registry nuspec files before it downloads when nuget.org can
-   answer (D602, D1513). Git dependencies are not linked by `lyric build` yet (lyric-lang#9037), and
-   the checks do not replace CI building every example application on each target it
-   claims. Never ship a stub that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552
+   answer (D602, D1513). Git dependencies are not linked by `lyric build` yet (lyric-lang#9037). CI
+   must still build every example application on each target it claims; these checks do not
+   replace that. Never ship a stub that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552
    removed these from public APIs; do not reintroduce them).
 5. **Same capability, two SDKs = two packages, one interface.** If a capability has a good backend on
    each target (for example Quartz on JVM, Hangfire or Quartz.NET on .NET), publish
