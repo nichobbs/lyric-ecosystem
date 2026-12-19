@@ -47,12 +47,13 @@ That is expected and legitimate. Handle it as follows.
    that really supports every target.
 4. **Fail loudly on an unsupported target.** `lyric build`/`test`/`run` of a package outside its
    `targets` fails with `F0054`, and an application with such a package as a dependency fails with
-   `F0055`: path and workspace dependencies transitively, restored registry packages from the
-   `lyric-target-<t>` tags `lyric publish` writes into their nuspec, git dependencies from their
-   `lyric.toml`; `lyric restore --target <t>` applies the same check (D602). The registry check runs
-   after the package is downloaded, and only the application's own declared dependencies are
-   checked (lyric-lang#9031), so CI must still build every example application on each target it
-   claims. Never ship a stub that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552
+   `F0055`, at any depth: path and workspace dependencies from their manifests, restored registry
+   packages from the `lyric-target-<t>` tags `lyric publish` writes into their nuspec (and the Lyric
+   packages that nuspec depends on), git dependencies from their `lyric.toml`; `lyric restore --target
+   <t>` applies the same check, reading registry nuspec files before it downloads when nuget.org can
+   answer (D602, D1513; otherwise only the post-download check applies). Git dependencies are not linked by `lyric build` yet (lyric-lang#9037). CI
+   must still build every example application on each target it claims; these checks do not
+   replace that. Never ship a stub that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552
    removed these from public APIs; do not reintroduce them).
 5. **Same capability, two SDKs = two packages, one interface.** If a capability has a good backend on
    each target (for example Quartz on JVM, Hangfire or Quartz.NET on .NET), publish
