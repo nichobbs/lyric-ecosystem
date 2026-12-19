@@ -279,6 +279,10 @@ two minutes.
 
 ## Known gaps
 
+- The package does not build on `jvm` with the current compiler pin: `I0003` in `cronSchedule` and
+  `intervalSchedule` (`local-type: expected extern org.quartz.CronScheduleBuilder but found extern
+  org.quartz.ScheduleBuilder`), the same extern conversion class as nichobbs/lyric-lang#10221. Not worked
+  around here.
 - Jobs are not persistent: `RAMJobStore` only, so pending and recurring jobs are lost when the process
   exits. JDBC job stores and clustering are not exposed.
 - A handler that ignores thread interruption cannot be stopped on timeout or cancel (a JVM limit).
