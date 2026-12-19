@@ -14,6 +14,7 @@ output_assembly = "AwsSecrets.dll"
 
 [project.packages]
 "AwsSecrets"        = "src/secrets.l"
+"AwsSecrets.Errors" = "src/errors.l"
 "AwsSecrets.Client" = "src/client.l"
 "AwsSecrets.Fetch"  = "src/fetch.l"
 

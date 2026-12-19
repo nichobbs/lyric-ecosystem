@@ -602,15 +602,15 @@ pub func sockClose(s: in Sock): Unit {
 }
 
 // ─── TLS ─────────────────────────────────────────────────────────────────────
-func clientTrust(tls: in ClientTls): TcpHost.TlsClientTrust {
+func clientTrust(tls: in ClientTls): Tls.TlsClientTrust {
   if tls.skipVerify {
-    TcpHost.TlsTrustInsecure
+    Tls.TlsTrustInsecure
   } else if tls.caPem.length == 0 {
-    TcpHost.TlsTrustSystemDefault
+    Tls.TlsTrustSystemDefault
   } else if tls.exclusiveCa {
-    TcpHost.TlsTrustExclusive(caPem = tls.caPem)
+    Tls.TlsTrustExclusive(caPem = tls.caPem)
   } else {
-    TcpHost.TlsTrustAdditive(caPem = tls.caPem)
+    Tls.TlsTrustAdditive(caPem = tls.caPem)
   }
 }
 
