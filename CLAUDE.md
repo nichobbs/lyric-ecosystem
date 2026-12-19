@@ -51,9 +51,9 @@ That is expected and legitimate. Handle it as follows.
    packages from the `lyric-target-<t>` tags `lyric publish` writes into their nuspec (and the Lyric
    packages that nuspec depends on), git dependencies from their `lyric.toml`; `lyric restore --target
    <t>` applies the same check, reading registry nuspec files before it downloads when nuget.org can
-   answer (D602, D1513; otherwise only the post-download check applies). CI must still
-   build every example application on each target it claims; these checks do not replace that. Never ship a stub that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552
-   removed these from public APIs; do not reintroduce them).
+   answer (D602, D1513; otherwise only the post-download check applies). CI must still build every
+   example application on each target it claims; these checks do not replace that. Never ship a stub
+   that returns `NOT_IMPLEMENTED`/`NotImplemented` at runtime (D552 removed these from public APIs; do not reintroduce them).
 5. **Same capability, two SDKs = two packages, one interface.** If a capability has a good backend on
    each target (for example Quartz on JVM, Hangfire or Quartz.NET on .NET), publish
    `lyric-jobs-quartz` and `lyric-jobs-hangfire` separately. Applications depend on the interface and
@@ -122,9 +122,8 @@ Same bar as `lyric-lang`: nothing here is bootstrap-grade.
   at that commit next to this repository, builds the compiler from it, and the root `lyric.toml`
   `[workspace.overrides]` resolve the interface packages and conformance suites against the same
   checkout (packages declare them as `{ workspace = true }`). This is the pre-release route, needed
-  because the latest release predates the conformance suites (git dependencies are linked since
-  lyric-lang#10199, so they are the route once a release carries them). Once a release carries them, the pin becomes a release in
-  `.lyric-version` and the interface dependencies become registry ranges. Do not encode compiler versions
+  because the latest release predates the conformance suites. Once a release carries them, the pin
+  becomes a release in `.lyric-version` and the interface dependencies become registry ranges. Do not encode compiler versions
   in package manifests unless a package needs a specific language feature, in which case state the
   minimum and why in the README.
 - Publishing flows through `lyric publish` to the registry (docs/39). Do not hand-roll release scripts.
