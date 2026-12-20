@@ -30,6 +30,7 @@ AWS Lambda runtime adapter for [Lyric](https://github.com/nichobbs/lyric-lang). 
 | Package | Description |
 |---|---|
 | `Lambda` | Core: `LambdaApp` builder, `serve()` entry point, `LambdaContext`, the `Lambda.Direct` handler interfaces |
+| `Lambda.Types` | The vocabulary `Lambda` re-exports with `pub use` (`LambdaApp`, `LambdaContext`, `LambdaError`, the handler interfaces); a separate package so `Lambda.Dispatch` and `Lambda.Kernel.Runtime` can name it without importing `Lambda`, which imports them for `serve()` |
 | `Lambda.Events` | SQS, SNS, S3, EventBridge, DynamoDB, Kinesis event types |
 | `Lambda.Authorizer` | REST API TOKEN/REQUEST and HTTP API v2 authorizers |
 | `Lambda.Direct` | AOT-safe handler registration via typed interfaces |
@@ -467,7 +468,8 @@ aws-lambda/
   lyric.toml                      package manifest
   README.md                       this file
   src/
-    lambda.l                      Lambda  (core types, LambdaApp, serve, Lambda.Direct's handler interfaces)
+    lambda.l                      Lambda  (re-exports Lambda.Types, serve)
+    types.l                       Lambda.Types  (core types, LambdaApp, Lambda.Direct's handler interfaces)
     events.l                      Lambda.Events  (SQS, SNS, S3, ...)
     authorizer.l                  Lambda.Authorizer  (authorizer types)
     direct.l                      Lambda.Direct  (AOT handler registration)

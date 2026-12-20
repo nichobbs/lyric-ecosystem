@@ -1419,7 +1419,7 @@ func outOfRange(bucket: in StorageBucket): String {
   listed + "," + signed
 }
 
-test "out-of-range maxKeys and expiresInSeconds make no request on either target" {
+test "out-of-range maxKeys and expiresInSeconds make no request on every target" {
   val bucket = match connect(endpointConfig("http://127.0.0.1:1", "data", "id", "secret").withRequestTimeout(5000)) {
     case Ok(b) -> b
     case Err(e) -> panic(e.message)
