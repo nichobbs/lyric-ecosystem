@@ -360,9 +360,6 @@ Quartz.NET 4.x is not supported: its `IJob.Execute` returns a `ValueTask`.
 
 ## Known gaps
 
-- The package does not build on `dotnet` with the current compiler pin: `I0002`/`I0003` on extern-to-extern
-  conversions in `cronSchedule` and `intervalSchedule` (a `CronScheduleBuilder` or `SimpleScheduleBuilder`
-  returned as `IScheduleBuilder`), the same class as nichobbs/lyric-lang#10221. Not worked around here.
 - Jobs are not persistent: `RAMJobStore` only, so pending and recurring jobs are lost when the process
   exits. ADO.NET job stores and clustering are not exposed.
 - A running handler cannot be stopped on timeout or cancel (see Surprises); `Jobs.JobHandler` would

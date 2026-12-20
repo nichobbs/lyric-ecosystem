@@ -370,9 +370,6 @@ temporary directory and a random bootstrap token.
 
 ## Known gaps
 
-- `--target jvm`: `Flags.Flipt.WireTests` ("attachmentOf is the inverse of variantValue") fails with a
-  `VerifyError` because the compiler emits `1.0 / zero` in double and stores it with `fstore`
-  (nichobbs/lyric-lang#10220). Not worked around here.
 - The snapshot is read through the management API's `ListFlags`, so the token must be allowed to
   list flags. Flipt's client-side SDKs use an internal snapshot endpoint
   (`/internal/v1/evaluation/snapshot/namespace/{key}`) with `ETag` support instead; it is not part

@@ -601,9 +601,6 @@ There is no third-party library (`[nuget]` and `[maven]` are empty). What the su
 
 ## Known gaps
 
-- `--target native` with `--features integration`: the test packages cannot be lowered (`N0007`, a
-  call with no IR name for the `SqsQueue` `QueueConsumer` impl methods), so the native test run
-  fails (nichobbs/lyric-lang#10222). Not worked around here.
 - **`native` differs from the managed targets in three places**, all described under Surprises: a
   panic ends the process, whether it comes from a credential provider an application wrote or from
   the interface's `requires:` clause on `publishBatch`; a `String` is UTF-8 bytes, so text that is
