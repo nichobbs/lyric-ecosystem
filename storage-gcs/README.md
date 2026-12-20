@@ -348,12 +348,10 @@ Errors:
   the cause, so `exists` on a bucket that does not exist is `Ok(false)`, not `NoSuchBucket`.
 - **`exists` is an `Err` when it cannot tell**, never `false`: a refused connection or a 403 is not
   "absent".
-- **Out-of-range arguments differ between targets.** An empty content type, `maxKeys` outside 1 to
-  1000 and `expiresInSeconds` outside 1 to 604800 violate the interface's `requires:` clauses. On
-  `jvm` a call through `StorageBucket` panics with `PreconditionViolated`; on `dotnet` the same
-  call reaches the backend, which answers `Err(INVALID_ARGUMENT)` for the two ranges and does not
-  check the content type (`tests/fake_gcs_tests.l` asserts both behaviours). Validate before
-  calling.
+- **Out-of-range arguments panic.** An empty content type, `maxKeys` outside 1 to 1000 and
+  `expiresInSeconds` outside 1 to 604800 violate the interface's `requires:` clauses; a call through
+  `StorageBucket` panics with `PreconditionViolated` on every target (`tests/fake_gcs_tests.l`
+  asserts it). Validate before calling.
 - **Requests are not retried, and a timeout does not undo the request.** `SlowDown` (429, 503),
   5xx answers and timeouts reach the caller as errors. A `put` that is `CONNECTION_FAILED` after
   `requestTimeoutMs` may still have been stored.
@@ -518,8 +516,6 @@ supplied as secrets.
   customer-managed encryption keys, no requester-pays (`x-goog-user-project`), no object holds or
   retention, no batch delete. `list` has no delimiter.
 - Requests are not retried. `SlowDown` and 5xx answers reach the caller as errors.
-- The interface's `requires:` clauses are enforced on `jvm` and not on `dotnet` for this backend
-  (see Surprises; nichobbs/lyric-lang#9043).
 - `Std.HttpServer` cannot send a HEAD response that reports an entity's length
   (nichobbs/lyric-lang#9048). The hermetic tests are not affected: Cloud Storage reports an
   object's size in `x-goog-stored-content-length`, the client reads that header first, and the fake

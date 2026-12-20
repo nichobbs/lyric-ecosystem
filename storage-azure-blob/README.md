@@ -184,10 +184,8 @@ for the same client) and are not part of the interface:
 - **`put` replaces** an existing blob unconditionally, including its metadata and access tier.
 - **The clock matters.** `x-ms-date` is the local clock; the service refuses a request more than
   15 minutes off (`AuthenticationFailed`). A SAS expiry is computed from the same clock.
-- **Target difference (compiler):** calling `list` with `maxKeys` outside 1..1000 violates the
-  interface's own `requires:`. On the JVM that is a `PreconditionViolated` panic; on .NET the
-  inherited contract is not enforced and the call returns `Err(INVALID_ARGUMENT)`. Do not rely on
-  either. No other behaviour differs between the targets.
+- **`maxKeys` is a precondition.** Calling `list` with `maxKeys` outside 1..1000 violates the interface's
+  own `requires:` and panics with `PreconditionViolated` on every target. Validate before calling.
 
 ## Tests
 
@@ -259,8 +257,6 @@ run against an Azure storage account.
   `Std.HttpServer` cannot send a HEAD response that reports an entity's length
   (nichobbs/lyric-lang#9048). `stat`'s `contentLength` is therefore asserted only by the
   integration tests.
-- Compiler: an inherited interface `requires:` is enforced on a cross-package implementation on
-  the JVM but not on .NET (see "Surprises"; nichobbs/lyric-lang#9043).
 - Compiler: a `pub val` of a library package is not visible to a test module that links the
   library's shared build (`T0020`; `lyric test` falls back to compiling with the library). The
   package exposes its constants as functions (`apiVersion()`, `devAccountKey()`) instead. No issue

@@ -1419,23 +1419,10 @@ func outOfRange(bucket: in StorageBucket): String {
   listed + "," + signed
 }
 
-// The interface's `requires:` clauses are enforced on a cross-package
-// implementation on the JVM and not on .NET, where the call reaches the
-// backend's own range checks (see the README's "Surprises").
-@cfg(target = "dotnet")
-func outOfRangeExpected(): String {
-  "INVALID_ARGUMENT,INVALID_ARGUMENT"
-}
-
-@cfg(target = "jvm")
-func outOfRangeExpected(): String {
-  "panic,panic"
-}
-
 test "out-of-range maxKeys and expiresInSeconds make no request on either target" {
   val bucket = match connect(endpointConfig("http://127.0.0.1:1", "data", "id", "secret").withRequestTimeout(5000)) {
     case Ok(b) -> b
     case Err(e) -> panic(e.message)
   }
-  assertEqual(outOfRange(bucket), outOfRangeExpected(), "refused before anything is sent")
+  assertEqual(outOfRange(bucket), "panic,panic", "refused before anything is sent")
 }
