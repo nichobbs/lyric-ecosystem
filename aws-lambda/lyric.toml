@@ -27,6 +27,8 @@ output_assembly = "Lambda.dll"
 [project.packages]
 # Core types, LambdaApp builder, and serve() entry point.
 "Lambda"               = "src/lambda.l"
+# The vocabulary `Lambda` re-exports; shared with Lambda.Dispatch and Lambda.Kernel.Runtime without a cycle.
+"Lambda.Types"         = "src/types.l"
 # Non-HTTP event types: SQS, SNS, S3, EventBridge, DynamoDB Streams, Kinesis.
 "Lambda.Events"        = "src/events.l"
 # Authorizer event types and response helpers (TOKEN, REQUEST, HTTP API v2).

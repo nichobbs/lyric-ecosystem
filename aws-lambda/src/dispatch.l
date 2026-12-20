@@ -110,7 +110,7 @@ import Std.Parse
 import Std.Console
 import Std.Uuid
 import Std.Encoding
-import Lambda
+import Lambda.Types
 import Lambda.Events
 import Lambda.Authorizer
 

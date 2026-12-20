@@ -100,60 +100,20 @@
 @io
 package AwsSecrets
 
+pub use AwsSecrets.Errors
 import Std.Core
 import Std.Collections
 import Std.Environment as Env
 import Std.AnnotationMeta as Meta
 import Std.ConfigOverride as Override
+import AwsSecrets.Errors
 import AwsSecrets.Fetch as Fetch
 
 // ─── Annotations ─────────────────────────────────────────────────────────────
 // @secretsManager and @parameterStore are user-facing annotation names.
 // Bootstrap does not support pub annotation declarations; these are documented
 // in the module header and enforced at runtime by registerSecrets, which
-// registerAnnotated (AwsSecrets.Fetch.initFromAnnotations) drives.
-// ─── SecretsError ─────────────────────────────────────────────────────────────
-/// Typed error union for Secrets Manager and Parameter Store failures.
-@stable(since = "0.1")
-pub union SecretsError {
-  /// The secret or parameter does not exist or is not accessible with the
-  /// current IAM role.
-  case NotFound(name: String)
-  /// The IAM role does not have permission to retrieve the secret or parameter.
-  case AccessDenied(name: String, message: String)
-  /// Decryption of a SecureString parameter or KMS-encrypted secret failed.
-  case DecryptionError(name: String, message: String)
-  /// The secret value is a JSON object but the requested key is absent or
-  /// the value is not valid JSON.
-  case ParseError(name: String, key: String, message: String)
-  /// A transient network or service error.  Retrying after a brief delay
-  /// may succeed.
-  case NetworkError(name: String, message: String)
-  /// The secret is stored as raw binary (Secrets Manager's SecretBinary)
-  /// rather than a UTF-8 string (SecretString). This API only supports
-  /// string-valued secrets — retrying will never succeed for a binary
-  /// secret, unlike NetworkError.
-  case BinaryValueUnsupported(name: String)
-  /// A configuration value (for example SecretCache.ttlSeconds, read from
-  /// its env var) is outside its allowed range.  Nothing was fetched.
-  case InvalidConfig(field: String, message: String)
-}
-
-/// Human-readable message for logging.
-@stable(since = "0.1")
-pub func errorMessage(err: in SecretsError): String {
-  match err {
-    case NotFound(name) -> "Secret not found: " + name
-    case AccessDenied(name, msg) -> "Access denied for " + name + ": " + msg
-    case DecryptionError(name, msg) -> "Decryption failed for " + name + ": " + msg
-    case ParseError(name, key, msg) -> "Parse error for " + name + "[" + key + "]: " + msg
-    case NetworkError(name, msg) -> "Network error fetching " + name + ": " + msg
-    case BinaryValueUnsupported(name) -> "Secret '" + name +
-      "' is stored as binary (SecretBinary), not a string; this API only supports string-valued secrets"
-    case InvalidConfig(field, msg) -> "Invalid configuration " + field + ": " + msg
-  }
-}
-
+// registerAnnotated (initFromAnnotations) drives.
 // ─── Cache config ─────────────────────────────────────────────────────────────
 /// Cache time-to-live for fetched secrets and parameters.
 ///
@@ -192,7 +152,7 @@ config SecretCache {
 pub func init(): Result[Unit, SecretsError] {
   match checkCacheTtl(SecretCache.ttlSeconds) {
     case Err(e) -> Err(error = e)
-    case Ok(ttl) -> Fetch.initFromAnnotations(ttl)
+    case Ok(ttl) -> initFromAnnotations(ttl)
   }
 }
 
@@ -377,7 +337,7 @@ func isSecretAnnotation(f: in Meta.AnnotatedField): Bool {
 
 /// Scan the embedded annotation metadata for @secretsManager and
 /// @parameterStore fields and register their values through
-/// `AwsSecrets.Fetch`.  The body of `AwsSecrets.Fetch.initFromAnnotations`.
+/// `AwsSecrets.Fetch`.  The body of `initFromAnnotations`.
 @stable(since = "0.1")
 @cfg(not(target = "native"))
 pub func registerAnnotated(ttlSeconds: in Int): Result[Unit, SecretsError]
@@ -402,4 +362,28 @@ pub func registerAnnotated(ttlSeconds: in Int): Result[Unit, SecretsError]
       )
     }
   }
+}
+
+/// Fetch every `@secretsManager` / `@parameterStore` config-block field and
+/// register its value with Std.ConfigOverride (D230); see
+/// `registerAnnotated`.
+@cfg(not(target = "native"))
+func initFromAnnotations(ttlSeconds: in Int): Result[Unit, SecretsError]
+  requires: ttlSeconds >= 0
+{
+  registerAnnotated(ttlSeconds)
+}
+
+/// The native target embeds no annotation metadata (lyric-lang#8524), so the
+/// annotated fields cannot be found: an error, not a silent no-op.
+@cfg(target = "native")
+func initFromAnnotations(ttlSeconds: in Int): Result[Unit, SecretsError]
+  requires: ttlSeconds >= 0
+{
+  Err(
+    error = InvalidConfig(
+      field = "Lyric.AnnotationMeta",
+      message = "annotation metadata is not available on native (lyric-lang#8524); use getSecret and getParameter"
+    )
+  )
 }

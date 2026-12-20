@@ -64,7 +64,7 @@
 @io
 package Lambda.Kernel.Runtime
 
-import Lambda
+import Lambda.Types
 import Lambda.Dispatch as Dispatch
 
 /// Start the custom runtime invocation loop against

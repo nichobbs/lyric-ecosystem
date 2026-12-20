@@ -20,8 +20,8 @@ import Std.JsonValue
 import Std.Time
 import Std.String as Str
 import Aws.Credentials
-import AwsSecrets
 import AwsSecrets.Client
+import AwsSecrets.Errors
 
 /// A cached value and when it stops being served.
 pub record CacheEntry {
@@ -303,28 +303,4 @@ pub func fetchParameter(path: in String, decrypt: in Bool, ttlSeconds: in Int): 
     case Err(e) -> Err(error = e)
     case Ok(client) -> fetchParameterWith(client, path, decrypt, ttlSeconds)
   }
-}
-
-/// Fetch every `@secretsManager` / `@parameterStore` config-block field and
-/// register its value with Std.ConfigOverride (D230); see
-/// `AwsSecrets.registerAnnotated`.
-@cfg(not(target = "native"))
-pub func initFromAnnotations(ttlSeconds: in Int): Result[Unit, SecretsError]
-  requires: ttlSeconds >= 0
-{
-  AwsSecrets.registerAnnotated(ttlSeconds)
-}
-
-/// The native target embeds no annotation metadata (lyric-lang#8524), so the
-/// annotated fields cannot be found: an error, not a silent no-op.
-@cfg(target = "native")
-pub func initFromAnnotations(ttlSeconds: in Int): Result[Unit, SecretsError]
-  requires: ttlSeconds >= 0
-{
-  Err(
-    error = InvalidConfig(
-      field = "Lyric.AnnotationMeta",
-      message = "annotation metadata is not available on native (lyric-lang#8524); use getSecret and getParameter"
-    )
-  )
 }

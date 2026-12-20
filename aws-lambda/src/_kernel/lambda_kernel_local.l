@@ -30,7 +30,7 @@
 @io
 package Lambda.Kernel.Runtime
 
-import Lambda
+import Lambda.Types
 import Lambda.Dispatch as Dispatch
 
 /// Start the local Lambda test HTTP server. Listens at
