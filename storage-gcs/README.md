@@ -348,10 +348,10 @@ Errors:
   the cause, so `exists` on a bucket that does not exist is `Ok(false)`, not `NoSuchBucket`.
 - **`exists` is an `Err` when it cannot tell**, never `false`: a refused connection or a 403 is not
   "absent".
-- **Out-of-range arguments panic.** An empty content type, `maxKeys` outside 1 to 1000 and
-  `expiresInSeconds` outside 1 to 604800 violate the interface's `requires:` clauses; a call through
-  `StorageBucket` panics with `PreconditionViolated` on every target (`tests/fake_gcs_tests.l`
-  asserts it). Validate before calling.
+- **Out-of-range arguments panic.** `maxKeys` outside 1 to 1000 and `expiresInSeconds` outside 1 to
+  604800 violate the interface's `requires:` clauses; a call through `StorageBucket` panics with
+  `PreconditionViolated` on every target (`tests/fake_gcs_tests.l` asserts it). Validate before
+  calling.
 - **Requests are not retried, and a timeout does not undo the request.** `SlowDown` (429, 503),
   5xx answers and timeouts reach the caller as errors. A `put` that is `CONNECTION_FAILED` after
   `requestTimeoutMs` may still have been stored.
