@@ -452,15 +452,12 @@ Publishing:
 - **An empty message id** (lyric-lang#9043):
   - `ack("")` and `nack("", ...)` are `Err("activemq: empty message id")`, in `Auto` mode too. The
     text is this package's own, not `Mq.EMPTY_MESSAGE_ID`.
-  - `publish` with an empty id is a `PreconditionViolated` panic on both targets;
+  - `publish` with an empty id is a `PreconditionViolated` panic on every target;
     `publishWithHeaders` returns the `Err` instead.
-  - `publishBatch` with an empty id in the batch differs by target. The interface declares
-    `requires: allHaveIds(messages)`. On `jvm` the inherited clause is resolved in this package,
-    where it binds to the private helper `allHaveIds` in `src/activemq.l` (which exists for that
-    reason), and the call panics with `PreconditionViolated`. On `dotnet` the inherited clause is
-    not enforced, the method's own check runs, and the call returns
-    `Err("activemq: empty message id")`. The wrapper `Mq.publishBatch(queue, ...)` panics on both
-    targets, because its own contract is checked first. Nothing is sent in any of these cases.
+  - `publishBatch` with an empty id in the batch panics with `PreconditionViolated` on every target:
+    the interface declares `requires: allHaveIds(messages)` and the compiler enforces the inherited
+    clause on `dotnet` as well since lyric-lang#9043. The wrapper `Mq.publishBatch(queue, ...)`
+    panics too, because its own contract is checked first. Nothing is sent in any of these cases.
   - The helper shadows `Mq.allHaveIds`, so every build of the package prints a `W0037` warning.
 - **An id with a NUL character is an `Err`** (`a STOMP header contains a NUL character`), nothing
   is written and the connection stays usable. Every other character is allowed.
@@ -769,7 +766,6 @@ Differences between `dotnet` and `jvm`, collected:
 
 | | `dotnet` | `jvm` |
 |---|---|---|
-| `publishBatch` with an empty id | `Err("activemq: empty message id")` | `PreconditionViolated` panic (lyric-lang#9043) |
 | Platform trust store | operating system root stores | JDK trust store |
 | Connection lock | monitor, not fair | fair `ReentrantLock` |
 | TLS handshake limit | whole handshake | each read |
@@ -1072,12 +1068,11 @@ There is no third-party library (`[nuget]` and `[maven]` are empty). What the su
   image has not been run against this suite.
 - Compiler and standard library issues found while writing this package, tracked in
   `nichobbs/lyric-lang`:
-  - lyric-lang#9043: on `--target jvm` the interface's inherited `requires: allHaveIds(messages)`
-    clause is resolved in the implementing package (`J008` when the name is not declared there), and
-    on `--target dotnet` the inherited clause is not enforced at all. `src/activemq.l` has a private
-    `allHaveIds` helper that it uses to reject empty ids; its name is what lets the JVM build resolve
-    the inherited clause, and it causes a `W0037` shadowing warning on every build. Rename it once
-    the compiler is fixed. The same issue covers `Mq.EMPTY_MESSAGE_ID` and `Mq.allHaveIds` not being
+  - lyric-lang#9043 (fixed): on `--target jvm` the interface's inherited `requires: allHaveIds(messages)`
+    clause was resolved in the implementing package (`J008` when the name was not declared there), and
+    on `--target dotnet` the inherited clause was not enforced at all. `src/activemq.l` has a private
+    `allHaveIds` helper that it uses to reject empty ids; it predates the fix and causes a `W0037`
+    shadowing warning on every build. The same issue covers `Mq.EMPTY_MESSAGE_ID` and `Mq.allHaveIds` not being
     usable from this package (`T0020`, `T0133`), which is why the backend returns its own text for an
     empty message id.
   - lyric-lang#9044: `for x in [a.name, a.value]` over `String` fields loses the element type, and

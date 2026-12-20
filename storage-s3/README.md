@@ -310,12 +310,11 @@ Errors:
 - **`exists` is an `Err` when it cannot tell**, never `false`: a refused connection or a 403 is not
   "absent".
 - **`delete` of a missing key is `Ok`**, as S3 defines.
-- **Out-of-range arguments differ between targets.** An empty content type, `maxKeys` outside 1 to
-  1000 and `expiresInSeconds` outside 1 to 604800 violate the interface's `requires:` clauses. On `jvm`
-  and `native` a call through `StorageBucket` panics with `PreconditionViolated`; on `dotnet` the
-  same call reaches the backend, which answers `Err(INVALID_ARGUMENT)` for the two ranges and does
-  not check the content type. On `native` a panic cannot be caught (there is no unwinding): it aborts
-  the process after printing the message.
+- **Out-of-range arguments panic.** An empty content type, `maxKeys` outside 1 to 1000 and
+  `expiresInSeconds` outside 1 to 604800 violate the interface's `requires:` clauses; a call through
+  `StorageBucket` panics with `PreconditionViolated` on every target (lyric-lang#9043 made `dotnet`
+  enforce an inherited `requires:` too). On `native` a panic cannot be caught (there is no
+  unwinding): it aborts the process after printing the message.
   Validate before calling.
 - **Failed requests are sent again, up to three attempts.** Throttling (`SlowDown`,
   `RequestLimitExceeded`, HTTP 429 and 503), server failures (HTTP 500, 502, 504, `InternalError`,
@@ -516,8 +515,6 @@ hand.
   `configFromEnv`; the hermetic suite covers the same PEM text given to `withCaCertificate`.
 - A presigned URL is signed with the local clock, as every request is; a clock more than 15
   minutes off is `RequestTimeTooSkewed`.
-- The interface's `requires:` clauses are enforced on `jvm` and `native` and not on `dotnet` for
-  this backend (see Surprises). No lyric-lang issue number yet.
 - In the hermetic tests the fake server answers HEAD with `Content-Length: 0`, because
   `Std.HttpServer` cannot send a HEAD response that reports an entity's length. `stat`'s
   `contentLength` is therefore asserted only by the integration tests.
