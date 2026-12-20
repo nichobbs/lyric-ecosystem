@@ -470,12 +470,9 @@ Waiting and failures:
   not delete them.
 - **The clock matters.** SQS refuses a request whose `x-amz-date` is more than 15 minutes off.
 
-Differences between the targets, besides the ones above (text that is not well formed, the wording of
-a TLS failure, a credential provider that panics): one,
-inherited from the compiler. On `jvm` and `native`, `publishBatch` with an empty message id panics
-with `PreconditionViolated` (the interface's `requires: allHaveIds(messages)` is enforced); on
-`dotnet` the inherited clause is not enforced and the call returns `Err("sqs: empty message id")`.
-On `native` a panic cannot be caught (there is no unwinding): it aborts the process after printing
+`publishBatch` with an empty message id panics with `PreconditionViolated` on every target (the
+interface's `requires: allHaveIds(messages)` is enforced; lyric-lang#9043 made `dotnet` enforce it
+too). On `native` a panic cannot be caught (there is no unwinding): it aborts the process after printing
 the message. Do not pass an empty id.
 
 ## Backend-specific module
@@ -647,11 +644,10 @@ There is no third-party library (`[nuget]` and `[maven]` are empty). What the su
   server that sends headers and then stalls would hold the call. SQS responses are small and sent
   whole, so this has not been observed. Not filed.
 - Compiler issues met while writing this package, in `nichobbs/lyric-lang`:
-  - lyric-lang#9043: on `--target jvm` the interface's inherited `requires: allHaveIds(messages)`
-    is resolved in the implementing package. This package declares a private `allHaveIds` helper,
-    which it uses to refuse a batch with an empty id; its name is what lets the JVM build resolve
-    the clause. On `dotnet` the inherited clause is not enforced at all (the difference between
-    targets noted under "Surprises"). The same issue covers a `pub val` of a linked package not
+  - lyric-lang#9043 (fixed): on `--target jvm` the interface's inherited `requires: allHaveIds(messages)`
+    was resolved in the implementing package, and on `dotnet` it was not enforced. This package
+    declares a private `allHaveIds` helper, which predates the fix and refuses a batch with an empty
+    id itself. The same issue covers a `pub val` of a linked package not
     resolving in a dependent package (`T0020`), which is why this package and `aws-sigv4` export
     constants as functions.
   - On `--target jvm`, `Std.HttpServer` exports a `JObject` that makes `Std.JsonValue.JObject`

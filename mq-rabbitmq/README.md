@@ -588,11 +588,11 @@ pool) are in `net/tests/tcp_tests.l`.
 
 Compiler issues worked around (nichobbs/lyric-lang):
 
-- [#9043](https://github.com/nichobbs/lyric-lang/issues/9043): on jvm an interface's inherited
-  `requires:` clause is resolved in the implementing package. `Mq.MessageQueue.publishBatch`
-  requires `allHaveIds(messages)`, so `src/rabbitmq.l` declares a private `allHaveIds` (the build
-  warns `W0037` about the shadowing). The package uses it itself to refuse a batch with an empty
-  id, which is what dotnet callers get, since the inherited clause is not enforced there.
+- [#9043](https://github.com/nichobbs/lyric-lang/issues/9043) (fixed): on jvm an interface's inherited
+  `requires:` clause was resolved in the implementing package, and on dotnet it was not enforced.
+  `Mq.MessageQueue.publishBatch` requires `allHaveIds(messages)`; `src/rabbitmq.l` declares a
+  private `allHaveIds` (the build warns `W0037` about the shadowing) that predates the fix and
+  refuses a batch with an empty id itself.
 - [#9049](https://github.com/nichobbs/lyric-lang/issues/9049): on jvm a `slice[Byte]` bound from
   `val x = match r { case Ok(b) -> b; case Err(e) -> return ... }` without a type annotation is
   cast to `Object[]` and fails at run time. The affected locals in `src/amqp.l` and
